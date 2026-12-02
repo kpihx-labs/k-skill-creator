@@ -26,12 +26,24 @@ allowed-tools: Bash, Read, Write, Edit
 
 Apply these KπX rules on top of the inherited baseline:
 
-- Follow `$HOME/.agents/AGENTS.md` as the normative contract for response format, provenance tags, `$HOME` generalization, and the local critical-log rule.
+- Follow `$HOME/.agents/AGENTS.md` as the normative contract for response format, provenance tags, and `$HOME` generalization.
 - For standard KπX skills, use `SKILL.md` at root and add `scripts/`, `references/`, and `assets/` only when they materially help.
 - Keep downstream `k-*` skills concise: present the minimum runtime/workflow map, then point to the source files or dirs to inspect for detail.
 - Keep `k-skill-creator` itself as the allowed exception that also ships upstream support dirs when needed, notably `agents/` and `eval-viewer/`.
 - When a skill is renamed, moved, or added, propagate the change to `$HOME/.agents/AGENTS.md`, `$HOME/.agents/.skill-lock.json`, and any impacted `k-*` references.
-- **Forge & push order (permanent):** GitLab is the canonical organiser (correct subgroups); GitHub is the operational-skills showcase only. Archived skills live ONLY in the GitLab subgroup `kpihx-labs/skills/archived/` — remove any GitHub remote; locally they move to `skills/archived/<skill>/`. `make push` → GitLab first, then GitHub, never `origin`.
+- **Forge & push order (permanent):** GitLab is the canonical organiser (correct subgroups); GitHub is the operational-skills showcase only. `make push` is a manual agent action → GitLab first, then GitHub, never `origin`.
+
+## Creation — repo topology (normative)
+
+Every new skill is **both** a standalone repo and a kernel submodule:
+
+1. Create `kpihx-labs/<skill>` on GitHub and its GitLab mirror, **private by default** — skills frequently carry personal information. Go public ONLY on an explicit KπX instruction naming that skill. Canonical commands: `k-git` → *New Project Init Checklist*.
+2. In the skill repo: default branch `main`; SSH remotes **exactly** `github` → `git@github.com:kpihx-labs/<skill>.git` and `gitlab` → `git@gitlab.com:kpihx-labs/skills/<skill>.git` (all skills live in the GitLab `skills` subgroup); never `origin`, never HTTPS.
+3. In `.agents`, add it as a git submodule at `skills/<skill>` (`git submodule add …`) and give the submodule the **same two remotes**. Commit the gitlink in the kernel repo, and push the skill repo to both remotes before the kernel pointer moves.
+
+## Archiving (normative)
+
+A retired skill is **moved** — never deleted — to `skills/archived/<skill>/` locally and to the GitLab-only subgroup `kpihx-labs/skills/archived/` remotely. Archived skills **never** have a GitHub remote: GitHub hosts operational skills only. Rule ownership: `rules/skill-governance.md`.
 
 ## Infrastructure Scope
 
@@ -64,10 +76,9 @@ When creating or editing an **infra skill** (any `k-*` for a machine — `k-ubun
 
 For every KπX skill:
 
-- valid YAML frontmatter with `name` and `description` (Agent Skills standard, agentskills.io) — no `metadata.version`, changelog footer or edit reminder required
+- valid YAML frontmatter with `name` and `description` (Agent Skills standard, agentskills.io) — no changelog footer or edit reminder required
 - one H1 heading
-- CRITICAL changes only → ALL logs uncommitted under `$HOME/Backups/agents-private/<skill>/`; no committed log, `k-context` included
-- provenance tags in `[AGENT]` format where logs are used
+- no changelog mandate beyond the canonical `SKILL.md` structure
 - a `references/insights.md` file (create if missing) plus an `## Insights Discipline (mandatory)` section in `SKILL.md` that states:
   - read `references/insights.md` before non-trivial domain work
   - update it at task end when durable insights are learned
@@ -103,8 +114,8 @@ Runtime guards:
 2. Decide whether the task is a creation, refactor, rename, audit, or eval loop.
 3. Keep the skill concise: describe where the truth lives, not volatile inventories.
 4. Mention only the bundled `scripts/`, `references/`, and `assets/` that materially matter to the workflow.
-5. Complete the skill edit in one pass: keep the docs current; log only CRITICAL changes in the local uncommitted `log.md`.
-6. If the target is `k-context`, update `## Session Log` in the same pass and review `## Active Projects` if the work changed project scope or status.
+5. Complete the skill edit in one pass: keep the docs current.
+6. If the target is `k-context`, review `## Active Projects` if the work changed project scope or status.
 7. If the skill changed materially, update `$HOME/.agents/skills/k-context/SKILL.md`.
 
 ## Bundled Tools
@@ -164,6 +175,6 @@ Do not run the heavy loop for trivial wording changes when structural validation
 
 | Date | Agent | Action |
 |------|-------|--------|
-| 2026-08-25 | [CLAUDE] | v2.6.0 — Added item 7 to the Infra Skill Checklist: for a Windows-type infra skill, read the new `k-windows` (generic Windows/WSL/MSYS2 platform hub) before Step 0, move generic content there instead of duplicating it, and register the new infra in `k-windows`'s "Child Windows-type infra skills" list. |
-| 2026-08-20 | [COLAB] | v2.5.1 — Updated the Android infra-skill example and Termux exception to `k-phones`. |
-| [SUMMARY] | — | v2.5.0 tests/ dir added to Structural Contract (→ `references/log.md`) · v2.4.0 Infrastructure Scope section (→ `references/log.md`) · v2.3.2 insights contract · v2.3.1–v1.0.0: insights discipline baseline, compact skill-writing rule, hooks audit entrypoint, KπX governance overlays, earlier historical rows condensed. |
+| 2026-08-25 | [CLAUDE] | Added item 7 to the Infra Skill Checklist: for a Windows-type infra skill, read the new `k-windows` (generic Windows/WSL/MSYS2 platform hub) before Step 0, move generic content there instead of duplicating it, and register the new infra in `k-windows`'s "Child Windows-type infra skills" list. |
+| 2026-08-20 | [COLAB] | Updated the Android infra-skill example and Termux exception to `k-phones`. |
+| [SUMMARY] | — | tests/ dir added to Structural Contract · Infrastructure Scope section · insights contract · insights discipline baseline, compact skill-writing rule, hooks audit entrypoint, KπX governance overlays, earlier historical rows condensed. |
