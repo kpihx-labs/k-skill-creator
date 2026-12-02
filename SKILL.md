@@ -76,9 +76,8 @@ When creating or editing an **infra skill** (any `k-*` for a machine — `k-ubun
 
 For every KπX skill:
 
-- valid YAML frontmatter with `name` and `description` (Agent Skills standard, agentskills.io) — no changelog footer or edit reminder required
+- valid YAML frontmatter with `name` and `description` (Agent Skills standard, agentskills.io)
 - one H1 heading
-- no changelog mandate beyond the canonical `SKILL.md` structure
 - a `references/insights.md` file (create if missing) plus an `## Insights Discipline (mandatory)` section in `SKILL.md` that states:
   - read `references/insights.md` before non-trivial domain work
   - update it at task end when durable insights are learned
@@ -171,10 +170,3 @@ Do not run the heavy loop for trivial wording changes when structural validation
 - Update `$HOME/.agents/skills/k-skill-creator/references/insights.md` at the end of the task with durable lessons (mistakes to avoid, validated fixes, and anti-repeat guidance).
 - Keep insights autonomous and evolutionary: add/refine/restructure entries proactively to prevent repeated errors.
 
-## Changelog
-
-| Date | Agent | Action |
-|------|-------|--------|
-| 2026-08-25 | [CLAUDE] | Added item 7 to the Infra Skill Checklist: for a Windows-type infra skill, read the new `k-windows` (generic Windows/WSL/MSYS2 platform hub) before Step 0, move generic content there instead of duplicating it, and register the new infra in `k-windows`'s "Child Windows-type infra skills" list. |
-| 2026-08-20 | [COLAB] | Updated the Android infra-skill example and Termux exception to `k-phones`. |
-| [SUMMARY] | — | tests/ dir added to Structural Contract · Infrastructure Scope section · insights contract · insights discipline baseline, compact skill-writing rule, hooks audit entrypoint, KπX governance overlays, earlier historical rows condensed. |
