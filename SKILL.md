@@ -38,7 +38,7 @@ Apply these KπX rules on top of the inherited baseline:
 Every new skill is **both** a standalone repo and a kernel submodule:
 
 1. Create `kpihx-labs/<skill>` on GitHub and its GitLab mirror, **private by default** — skills frequently carry personal information. Go public ONLY on an explicit KπX instruction naming that skill. Canonical commands: `k-git` → *New Project Init Checklist*.
-2. In the skill repo: default branch `main`; SSH remotes **exactly** `github` → `git@github.com:kpihx-labs/<skill>.git` and `gitlab` → `git@gitlab.com:kpihx-labs/skills/<skill>.git` (all skills live in the GitLab `skills` subgroup); never `origin`, never HTTPS.
+2. In the skill repo: default branch `main`; SSH remotes **exactly** `github` → `git@github.com:kpihx-labs/<skill>.git` and `gitlab` → `git@gitlab.com:kpihx-labs/skills/<skill>.git` (all skills live in the GitLab `skills` subgroup); never HTTPS. `origin` is not a publication remote: when the skill is already cloned as a submodule, `origin` is git's transport remote carrying the `.gitmodules` URL — leave it, never push to it.
 3. In `.agents`, add it as a git submodule at `skills/<skill>` (`git submodule add …`) and give the submodule the **same two remotes**. Commit the gitlink in the kernel repo, and push the skill repo to both remotes before the kernel pointer moves.
 
 ## Archiving (normative)
