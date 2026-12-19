@@ -51,7 +51,7 @@ All skills must be designed **cross-infrastructure first**. Follow `rules/skill-
 
 ### Infra Skill Checklist
 
-When creating or editing an **infra skill** (any `k-*` for a machine — `k-ubuntu`, `k-phones`, `k-pve`, etc.), the agent MUST:
+When creating or editing an **infra skill** (any `k-*` for a machine — `k-ubuntu`, `k-android`, `k-pve`, etc.), the agent MUST:
 
 1. **Read `k-infras` first** — load it before any infra work. It contains:
    - The **New Infra Setup Checklist** — 7 init skills in order (k-zsh → k-tailscale → k-tmux → k-ssh → k-clis → k-nvim → k-opencode)
@@ -61,7 +61,7 @@ When creating or editing an **infra skill** (any `k-*` for a machine — `k-ubun
 3. **Ensure the infra skill mentions `k-zsh`** and **`k-ssh`** in its `> **Related skills:**` header.
 4. **Ensure the infra skill references `k-infras`** for the full setup checklist.
 5. **Ensure the infra skill has a `## Host Identity` table** with both the Tailscale name and the short name.
-6. **For Termux/Android skills** (`k-phones`): skip `k-nvim` and `k-opencode` from the checklist (they do not run on Termux).
+6. **For Termux/Android skills** (`k-android`): skip `k-nvim` and `k-opencode` from the checklist (they do not run on Termux).
 7. **For Windows-type infra skills** (a Windows machine, with or without WSL — e.g. `archived-windows-infra-skill`): **read `k-windows` first, before Step 0** — it's the seed/template for generic Windows/WSL/MSYS2 knowledge (WSL bootstrap, `.wslconfig`, NTFS link mechanics, MSYS2, SSH-mount-as-a-drive). Move anything genuinely generic into `k-windows` rather than writing it directly into the new infra skill (mirrors the `k-zsh/assets/kshrc.base` → per-infra `assets/kshrc` copy-then-personalize relationship). Add the new infra skill to `k-windows`'s "Child Windows-type infra skills" list once created, and mention `k-windows` in the new skill's own `> **Related skills:**` header.
 
 - The main `SKILL.md` describes the **general case** (cross-Linux, cross-platform).
