@@ -54,9 +54,13 @@ SECRET_VALUE = re.compile(
     re.IGNORECASE,
 )
 SAFE_EMAIL_HOSTS = {"example.com", "example.org", "example.net", "localhost"}
-SIGNATURE_ASSET = re.compile(r"(?:signature|sign_[a-z]+)\.(?:png|jpg|jpeg|webp)$", re.IGNORECASE)
+SIGNATURE_ASSET = re.compile(
+    r"(?:signature|sign_[a-z]+)\.(?:png|jpg|jpeg|webp)$", re.IGNORECASE
+)
 VISUAL_SCOPES = {"content-authoring", "templates-workflow", "operations-visual", "web"}
-FORBIDDEN_PII_XML = re.compile(r"<(?:dc:creator|cp:lastModifiedBy)>([^<]+)</>", re.IGNORECASE)
+FORBIDDEN_PII_XML = re.compile(
+    r"<(?:dc:creator|cp:lastModifiedBy)>([^<]+)</>", re.IGNORECASE
+)
 GENERIC_AUTHORS = {
     "template",
     "k-presentation",
