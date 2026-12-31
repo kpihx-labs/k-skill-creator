@@ -5,14 +5,14 @@ description: >
   overlay of the upstream skill-creator baseline. Use when creating a new skill, restructuring
   an existing one, enforcing the KπX skill standard, or running eval/benchmark loops on skill
   quality.
-license: private
+license: Apache-2.0
 metadata:
   author: KpihX
   scope: agent-governance
 allowed-tools: Bash, Read, Write, Edit
 ---
 
-# KπX — Skill Creator
+# KπX  -  Skill Creator
 
 ## Role
 
@@ -32,18 +32,55 @@ Apply these KπX rules on top of the inherited baseline:
 - Keep `k-skill-creator` itself as the allowed exception that also ships upstream support dirs when needed, notably `agents/` and `eval-viewer/`.
 - When a skill is renamed, moved, or added, propagate the change to `$HOME/.agents/AGENTS.md`, `$HOME/.agents/.skill-lock.json`, and any impacted `k-*` references.
 - **Forge & push order (permanent):** GitLab is the canonical organiser (correct subgroups); GitHub is the operational-skills showcase only. `make push` is a manual agent action → GitLab first, then GitHub, never `origin`.
+- **License:** `license: Apache-2.0` matches shipped `LICENSE.txt` (upstream Apache-2.0). Preserve `LICENSE.txt` verbatim; never overwrite it with a private or proprietary license.
 
-## Creation — repo topology (normative)
+## Design Kernel, Litote & Zero-PII Creation Gate (GRAVE)
+
+Every new or refactored `k-*` skill inherits `k-ui/SKILL.md`. Enforce these
+checks **before** publishing or flipping a skill repo public:
+
+1. **k-ui Law 5 - Zero Cherry-Picking + Controlled Thematic Accent Adaptation:**
+   adopting π-ui is all-or-nothing. Never copy only the palette while dropping
+   the 2-token adaptive SVG logo, the animated `π` particle canvas
+   (4-corner emergence + shared `shape:pi`), the OS-first theme toggle
+   (`matchMedia('(prefers-color-scheme: dark)')` + live listener +
+   `localStorage('pi-ui-theme')`), or the glassmorphic mobile drawer. For a
+   themed project, tint **only** `--k-accent` / `--logo-accent`; never break
+   Obsidienne/Brume surfaces, T3 Net contrast, 4px / 8px radii, or the living
+   π canvas.
+2. **Litote discipline (k-ui Law 1):** 1 heading + 1 short line per card,
+   1-2 focal points per slide. Detail goes into `## Notes` or `.k-reveal`.
+   Presentation skills must declare `engine: pi-ui-html | pptx` (default
+   Engine A for KpihX-owned talks; Engine B for imposed `.pptx` templates),
+   import `k-presentation/scripts/litote.py` with LOCKED caps
+   (6 words/line, 6 lines, 6 bullets, 36 body words, 2 focal points), and
+   NEVER silently relax caps. An audited `density_exception:` in `RULES.md`
+   plus `--allow-density-exception` is the sole pptx escape hatch.
+3. **Zero PII, zero secrets, zero hardcoded workstation paths:** no personal
+   names, signatures, family photos, private documents, emails, phone numbers,
+   API keys, `.env` files or literal `/home/<user>` paths. Use `$HOME` and
+   synthetic fixtures. `scripts/check_skill_pii.py <skill_dir>` runs this gate
+   (text + binary metadata scan); run it before every public flip.
+4. **Zero em-dash (k-ui Law 2):** no U+2014 in UI text, code, docs, SKILL.md,
+   commit messages, slides, LaTeX or PDFs. Use `-`, `·` or `:`.
+5. **No AI-cliche accents (k-ui Law 4):** forbid `indigo`, `violet`,
+   `purple`, neon glows, heavy drop shadows, flat `#000` / `#fff` grounds.
+
+Template: `assets/skill-template/SKILL.md` (copy it as the front-matter and
+section scaffold for every new skill). Runtime guard:
+`scripts/check_skill_pii.py`.
+
+## Creation  -  repo topology (normative)
 
 Every new skill is **both** a standalone repo and a kernel submodule:
 
-1. Create `kpihx-labs/<skill>` on GitHub and its GitLab mirror, **private by default** — skills frequently carry personal information. Go public ONLY on an explicit KπX instruction naming that skill. Canonical commands: `k-git` → *New Project Init Checklist*.
-2. In the skill repo: default branch `main`; SSH remotes **exactly** `github` → `git@github.com:kpihx-labs/<skill>.git` and `gitlab` → `git@gitlab.com:kpihx-labs/skills/<skill>.git` (all skills live in the GitLab `skills` subgroup); never HTTPS. `origin` is not a publication remote: when the skill is already cloned as a submodule, `origin` is git's transport remote carrying the `.gitmodules` URL — leave it, never push to it.
+1. Create `kpihx-labs/<skill>` on GitHub and its GitLab mirror, **private by default**  -  skills frequently carry personal information. Go public ONLY on an explicit KπX instruction naming that skill. Canonical commands: `k-git` → *New Project Init Checklist*.
+2. In the skill repo: default branch `main`; SSH remotes **exactly** `github` → `git@github.com:kpihx-labs/<skill>.git` and `gitlab` → `git@gitlab.com:kpihx-labs/skills/<skill>.git` (all skills live in the GitLab `skills` subgroup); never HTTPS. `origin` is not a publication remote: when the skill is already cloned as a submodule, `origin` is git's transport remote carrying the `.gitmodules` URL  -  leave it, never push to it.
 3. In `.agents`, add it as a git submodule at `skills/<skill>` (`git submodule add …`) and give the submodule the **same two remotes**. Commit the gitlink in the kernel repo, and push the skill repo to both remotes before the kernel pointer moves.
 
 ## Archiving (normative)
 
-A retired skill is **moved** — never deleted — to `skills/archived/<skill>/` locally and to the GitLab-only subgroup `kpihx-labs/skills/archived/` remotely. Archived skills **never** have a GitHub remote: GitHub hosts operational skills only. Rule ownership: `rules/skill-governance.md`.
+A retired skill is **moved**  -  never deleted  -  to `skills/archived/<skill>/` locally and to the GitLab-only subgroup `kpihx-labs/skills/archived/` remotely. Archived skills **never** have a GitHub remote: GitHub hosts operational skills only. Rule ownership: `rules/skill-governance.md`.
 
 ## Infrastructure Scope
 
@@ -51,18 +88,18 @@ All skills must be designed **cross-infrastructure first**. Follow `rules/skill-
 
 ### Infra Skill Checklist
 
-When creating or editing an **infra skill** (any `k-*` for a machine — `k-ubuntu`, `k-android`, `k-pve`, etc.), the agent MUST:
+When creating or editing an **infra skill** (any `k-*` for a machine  -  `k-ubuntu`, `k-android`, `k-pve`, etc.), the agent MUST:
 
-1. **Read `k-infras` first** — load it before any infra work. It contains:
-   - The **New Infra Setup Checklist** — 7 init skills in order (k-zsh → k-tailscale → k-tmux → k-ssh → k-clis → k-nvim → k-opencode)
-   - The **short name convention** — each infra has a Tailscale name and a short name (tmux session name)
-   - The **Equipment Inventory** — all machines with their names, IPs, and skill mappings
+1. **Read `k-infras` first**  -  load it before any infra work. It contains:
+   - The **New Infra Setup Checklist**  -  7 init skills in order (k-zsh → k-tailscale → k-tmux → k-ssh → k-clis → k-nvim → k-opencode)
+   - The **short name convention**  -  each infra has a Tailscale name and a short name (tmux session name)
+   - The **Equipment Inventory**  -  all machines with their names, IPs, and skill mappings
 2. **Read the specific infra skill** (e.g. `k-ubuntu`) to find its **short name** (used as tmux session name in `kshrc.base` auto-tmux).
 3. **Ensure the infra skill mentions `k-zsh`** and **`k-ssh`** in its `> **Related skills:**` header.
 4. **Ensure the infra skill references `k-infras`** for the full setup checklist.
 5. **Ensure the infra skill has a `## Host Identity` table** with both the Tailscale name and the short name.
 6. **For Termux/Android skills** (`k-android`): skip `k-nvim` and `k-opencode` from the checklist (they do not run on Termux).
-7. **For Windows-type infra skills** (a Windows machine, with or without WSL — e.g. `archived-windows-infra-skill`): **read `k-windows` first, before Step 0** — it's the seed/template for generic Windows/WSL/MSYS2 knowledge (WSL bootstrap, `.wslconfig`, NTFS link mechanics, MSYS2, SSH-mount-as-a-drive). Move anything genuinely generic into `k-windows` rather than writing it directly into the new infra skill (mirrors the `k-zsh/assets/kshrc.base` → per-infra `assets/kshrc` copy-then-personalize relationship). Add the new infra skill to `k-windows`'s "Child Windows-type infra skills" list once created, and mention `k-windows` in the new skill's own `> **Related skills:**` header.
+7. **For Windows-type infra skills** (a Windows machine, with or without WSL  -  e.g. `archived-windows-infra-skill`): **read `k-windows` first, before Step 0**  -  it's the seed/template for generic Windows/WSL/MSYS2 knowledge (WSL bootstrap, `.wslconfig`, NTFS link mechanics, MSYS2, SSH-mount-as-a-drive). Move anything genuinely generic into `k-windows` rather than writing it directly into the new infra skill (mirrors the `k-zsh/assets/kshrc.base` → per-infra `assets/kshrc` copy-then-personalize relationship). Add the new infra skill to `k-windows`'s "Child Windows-type infra skills" list once created, and mention `k-windows` in the new skill's own `> **Related skills:**` header.
 
 - The main `SKILL.md` describes the **general case** (cross-Linux, cross-platform).
 - **OS-specific details** go in `references/<os>.md` (e.g., `ubuntu.md`, `windows.md`, `pve.md`).
@@ -82,10 +119,10 @@ For every KπX skill:
   - read `references/insights.md` before non-trivial domain work
   - update it at task end when durable insights are learned
   - keep the file autonomous/evolutionary (add, refine, reorganize, prune stale)
-- **`scripts/`** for executable files (`.sh`, `.py`, binaries) — these are deployed or symlinked from `~/.local/bin/`
+- **`scripts/`** for executable files (`.sh`, `.py`, binaries)  -  these are deployed or symlinked from `~/.local/bin/`
 - **`assets/`** for non-executable support files (configs, templates, `.json`, `.service`, `.conf`)
 - **`references/`** for documentation (`.md` files, OS-specific notes, insights)
-- **`tests/`** for test files (e.g. `tests/hooks/<hook>.test.mjs`, `tests/<script>.test.py`) — mirroring the structure of the `scripts/` or `assets/` they validate. Create a `tests/` dir when a hook/script/guard has runnable checks: it is the durable source of truth for non-regression proof. See `k-opencode/tests/hooks/make-check-guard.test.mjs` as the reference example. Tests are NOT deployed/symlinked (unlike `scripts/`).
+- **`tests/`** for test files (e.g. `tests/hooks/<hook>.test.mjs`, `tests/<script>.test.py`)  -  mirroring the structure of the `scripts/` or `assets/` they validate. Create a `tests/` dir when a hook/script/guard has runnable checks: it is the durable source of truth for non-regression proof. See `k-opencode/tests/hooks/make-check-guard.test.mjs` as the reference example. Tests are NOT deployed/symlinked (unlike `scripts/`).
 
 ## Insights Discipline Template
 
@@ -103,9 +140,10 @@ Creation rule: initialize `references/insights.md` during skill creation (not as
 
 Runtime guards:
 
-- `scripts/check_skills/skill_structure_guard.py` checks the shared `SKILL.md` structure
-- `scripts/check_skills/skill_content_guard.py` checks that bundled top-level files are surfaced in the skill document
-- `scripts/check_skills/check_skills.py` is the compact recheck entrypoint when a broader skills governance sweep is needed (invoked via `make check-skills`, part of the `make check` chain)
+- `$HOME/.agents/scripts/check_skills/skill_structure_guard.py` checks shared `SKILL.md` structure
+- `$HOME/.agents/scripts/check_skills/skill_content_guard.py` checks that bundled top-level files are surfaced in the skill document
+- `$HOME/.agents/scripts/check_skills/check_skills.py` is the compact recheck entrypoint when a broader skills governance sweep is needed (invoked via `make check-skills`, part of the `make check` chain)
+- `scripts/check_skill_pii.py` (bundled here) checks zero-PII, zero-secret, no `/home/<user>`, zero em-dash and k-ui Law 5 / litote / engine-choice markers in a skill directory
 
 ## Standard Workflow
 
