@@ -18,11 +18,33 @@ import re
 import sys
 import zipfile
 
-TEXT_EXT = {".md", ".py", ".sh", ".css", ".html", ".js", ".mjs", ".ts",
-            ".tsx", ".jsx", ".json", ".tex", ".txt", ".rst", ".adoc", ".bib",
-            ".yaml", ".yml", ".toml", ".makefile", ".gitignore"}
-SECRET_FILENAME = re.compile(r"(?:^|[-_.])(?:env|secret|credential|private[_-]?key)(?:$|[-_.])", re.I)
-HARDCODED_HOME = re.compile(r"/home/[a-z][a-z0-9_-]+", re.I)
+TEXT_EXT = {
+    ".md",
+    ".py",
+    ".sh",
+    ".css",
+    ".html",
+    ".js",
+    ".mjs",
+    ".ts",
+    ".tsx",
+    ".jsx",
+    ".json",
+    ".tex",
+    ".txt",
+    ".rst",
+    ".adoc",
+    ".bib",
+    ".yaml",
+    ".yml",
+    ".toml",
+    ".makefile",
+    ".gitignore",
+}
+SECRET_FILENAME = re.compile(
+    r"(?:^|[-_.])(?:env|secret|credential|private[_-]?key)(?:$|[-_.])", re.IGNORECASE
+)
+HARDCODED_HOME = re.compile(r"/home/[a-z][a-z0-9_-]+", re.IGNORECASE)
 EMAIL = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 PHONE = re.compile(r"(?<!\d)0[1-9](?:[ .-]?\d{2}){4}(?!\d)")
 SECRET_VALUE = re.compile(
@@ -32,13 +54,21 @@ SECRET_VALUE = re.compile(
     re.IGNORECASE,
 )
 SAFE_EMAIL_HOSTS = {"example.com", "example.org", "example.net", "localhost"}
-SIGNATURE_ASSET = re.compile(r"(?:signature|sign_[a-z]+)\.(?:png|jpg|jpeg|webp)$", re.I)
+SIGNATURE_ASSET = re.compile(r"(?:signature|sign_[a-z]+)\.(?:png|jpg|jpeg|webp)$", re.IGNORECASE)
 VISUAL_SCOPES = {"content-authoring", "templates-workflow", "operations-visual", "web"}
-FORBIDDEN_PII_XML = re.compile(
-    r"<(?:dc:creator|cp:lastModifiedBy)>([^<]+)</>", re.I
-)
-GENERIC_AUTHORS = {"template", "k-presentation", "k-pdf", "k-tex", "kpihx", "kpihx-labs",
-                   "author", "anonymous", "n/a", ""}
+FORBIDDEN_PII_XML = re.compile(r"<(?:dc:creator|cp:lastModifiedBy)>([^<]+)</>", re.IGNORECASE)
+GENERIC_AUTHORS = {
+    "template",
+    "k-presentation",
+    "k-pdf",
+    "k-tex",
+    "kpihx",
+    "kpihx-labs",
+    "author",
+    "anonymous",
+    "n/a",
+    "",
+}
 
 
 def scan_text(text: str, rel: str) -> list[str]:
@@ -50,7 +80,11 @@ def scan_text(text: str, rel: str) -> list[str]:
         for m in EMAIL.finditer(line):
             addr = m.group(0)
             host = addr.split("@", 1)[1].lower()
-            if host in SAFE_EMAIL_HOSTS or addr.startswith("git@") or host in {"github.com", "gitlab.com"}:
+            if (
+                host in SAFE_EMAIL_HOSTS
+                or addr.startswith("git@")
+                or host in {"github.com", "gitlab.com"}
+            ):
                 continue
             issues.append(f"{loc}: real-looking email address")
         if PHONE.search(line) and "00000000" not in line:
@@ -89,19 +123,26 @@ def scan(root: pathlib.Path) -> dict:
         if SIGNATURE_ASSET.search(p.name):
             issues.append(f"{rel}: personal signature image asset")
         if p.suffix.lower() in TEXT_EXT:
-            issues.extend(scan_text(p.read_text(encoding="utf-8", errors="ignore"), rel))
+            issues.extend(
+                scan_text(p.read_text(encoding="utf-8", errors="ignore"), rel)
+            )
         issues.extend(scan_archive(p, rel))
 
     skill_md = root / "SKILL.md"
     markers: dict[str, bool] = {}
     if skill_md.is_file():
         text = skill_md.read_text(encoding="utf-8", errors="ignore")
-        fm = text.split("---", 2)[1] if text.startswith("---") and text.count("---") >= 2 else ""
-        scope = re.search(r"^\s*scope\s*:\s*(\S+)", fm, re.M)
+        fm = (
+            text.split("---", 2)[1]
+            if text.startswith("---") and text.count("---") >= 2
+            else ""
+        )
+        scope = re.search(r"^\s*scope\s*:\s*(\S+)", fm, re.MULTILINE)
         scope_val = scope.group(1) if scope else ""
         lower = text.lower()
         is_visual = scope_val in VISUAL_SCOPES or any(
-            k in lower for k in ("slide", "presentation", "pdf", "latex", "ui", "web page")
+            k in lower
+            for k in ("slide", "presentation", "pdf", "latex", "ui", "web page")
         )
         if is_visual:
             markers = {
@@ -113,12 +154,16 @@ def scan(root: pathlib.Path) -> dict:
             }
             if "slide" in lower or "presentation" in lower:
                 markers["engine-choice"] = "pi-ui-html" in lower and "pptx" in lower
-                markers["locked-litote"] = "litote.py" in lower or "non-relaxable" in lower
+                markers["locked-litote"] = (
+                    "litote.py" in lower or "non-relaxable" in lower
+                )
             for key, ok in markers.items():
                 if not ok:
-                    issues.append(f"SKILL.md: missing required k-ui design-kernel marker '{key}'")
+                    issues.append(
+                        f"SKILL.md: missing required k-ui design-kernel marker '{key}'"
+                    )
         if "license:" in fm:
-            lic = re.search(r"^\s*license\s*:\s*(\S+)", fm, re.M)
+            lic = re.search(r"^\s*license\s*:\s*(\S+)", fm, re.MULTILINE)
             license_txt = root / "LICENSE.txt"
             if lic and lic.group(1) == "Apache-2.0" and not license_txt.is_file():
                 issues.append("SKILL.md declares Apache-2.0 but LICENSE.txt is missing")
@@ -132,15 +177,18 @@ def main(argv: list[str]) -> int:
     args = ap.parse_args(argv)
     result = scan(args.skill)
     if args.json:
-        args.json.write_text(json.dumps(result, indent=2, ensure_ascii=False),
-                             encoding="utf-8")
+        args.json.write_text(
+            json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8"
+        )
     if result["issues"]:
         print(f"[check_skill_pii] FAILED ({len(result['issues'])} issue(s)):")
         for item in result["issues"]:
             print("  - " + item)
         return 1
-    print(f"[check_skill_pii] CLEAN: {result['root']} "
-          f"(markers: {', '.join(result['markers']) or 'n/a'})")
+    print(
+        f"[check_skill_pii] CLEAN: {result['root']} "
+        f"(markers: {', '.join(result['markers']) or 'n/a'})"
+    )
     return 0
 
 
